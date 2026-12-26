@@ -1,4 +1,4 @@
-# <img src="App/Mark.png" width="36" alt=""> NetPilot
+# <img src="App/Mark.png" width="48" height="48" align="center" alt=""> NetPilot
 
 [![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) · [MIT](LICENSE)
 
@@ -8,7 +8,7 @@ NetPilot is an open-source network monitor for Windows 10 and 11 (x64). It measu
 
 ![NetPilot Overview in English with a connection sidebar, traffic graph and quality indicators](docs/overview.en.png)
 
-*Overview with demonstration data.*
+*Overview from `main` with demonstration data. The blue and orange traces in the icon match the download and upload lines on the chart.*
 
 ## Download and run
 

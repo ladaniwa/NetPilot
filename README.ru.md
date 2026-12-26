@@ -1,4 +1,4 @@
-# <img src="App/Mark.png" width="36" alt=""> NetPilot
+# <img src="App/Mark.png" width="48" height="48" align="center" alt=""> NetPilot
 
 [![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) · [MIT](LICENSE)
 
@@ -8,7 +8,7 @@ NetPilot — монитор сети с открытым исходным код
 
 ![Обзор NetPilot на русском языке со списком подключений, графиком трафика и показателями качества](docs/overview.ru.png)
 
-*Обзор с демонстрационными данными.*
+*Обзор из ветки `main` с демонстрационными данными. Голубая и оранжевая линии на значке повторяют цвета приёма и передачи на графике.*
 
 ## Скачать и запустить
 

@@ -12,6 +12,10 @@ dotnet publish App -c Release -r win-x64 --self-contained true -o artifacts/rele
 
 Запустите `artifacts\release\NetPilot.exe`. Распространяйте каталог целиком вместе с LICENSE и обеими версиями руководства. Сторонних пакетов в приложении нет. Тесты используют xUnit и .NET Test SDK. В Windows CI выполняются те же проверки.
 
+## Обновление значка и скриншотов
+
+Векторные контуры находятся в `tools/Icon/Program.cs`. Из корня репозитория выполните `dotnet run --project tools/Icon -c Release`, чтобы пересобрать PNG и значок Windows во всех размерах. Для обновления четырёх скриншотов задайте `$env:NETPILOT_SCREENSHOTS="$PWD\docs"` во временном сеансе PowerShell и выполните `dotnet test -c Release --filter FullyQualifiedName~WindowTests`. Оконные тесты используют демонстрационные данные.
+
 ## Архитектура
 
 Core/Metrics.cs ведёт сессии и скользящие окна. MonitorService опрашивает INetwork вне потока интерфейса и передаёт снимки в App/UI через MVVM. History сериализует локальную запись. В тестах подставляются имитированные подключения.

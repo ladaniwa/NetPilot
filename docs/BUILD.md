@@ -12,6 +12,10 @@ dotnet publish App -c Release -r win-x64 --self-contained true -o artifacts/rele
 
 Run `artifacts\release\NetPilot.exe`. Distribute the entire directory together with LICENSE and both guides. No third-party application packages. Tests use xUnit and the .NET test SDK. The Windows workflow runs the same checks.
 
+## Refresh the icon and screenshots
+
+Edit the vector paths in `tools/Icon/Program.cs`. From the repository root run `dotnet run --project tools/Icon -c Release` to regenerate the PNG and multi-size Windows icon. To refresh the four screenshots, set `$env:NETPILOT_SCREENSHOTS="$PWD\docs"` in a temporary PowerShell session and run `dotnet test -c Release --filter FullyQualifiedName~WindowTests`. The window tests use synthetic measurements.
+
 ## Architecture
 
 Core/Metrics.cs tracks sessions and rolling windows. MonitorService samples INetwork off the dispatcher, then sends snapshots to App/UI via MVVM. History serializes local writes. Tests inject simulated links.
