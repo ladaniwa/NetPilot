@@ -1,0 +1,9 @@
+.sdk/
+.local/
+artifacts/
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+*.suo
