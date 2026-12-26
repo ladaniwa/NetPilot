@@ -9,7 +9,7 @@ namespace NetPilot.UI;
 
 public partial class MainWindow : Window
 {
-    private readonly MonitorService service = new();
+    private readonly MonitorService service;
     private readonly DashboardViewModel viewModel;
     private readonly CancellationTokenSource stop = new();
     private Task? monitorTask;
@@ -17,11 +17,20 @@ public partial class MainWindow : Window
     private bool closed;
     private bool? dark;
 
-    public MainWindow()
+    public MainWindow() : this(new MonitorService()) { }
+
+    internal MainWindow(MonitorService service)
     {
+        this.service = service;
         InitializeComponent();
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        Shell.SizeChanged += (_, e) =>
+        {
+            bool compact = e.NewSize.Width < 980;
+            Breadcrumb.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            Shell.ColumnDefinitions[0].Width = new GridLength(compact ? 218 : 270);
+        };
         viewModel = new DashboardViewModel(service);
         DataContext = viewModel;
         viewModel.PreferencesChanged += ApplyTheme;
@@ -30,6 +39,17 @@ public partial class MainWindow : Window
         SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
         Loaded += StartMonitoring;
         Closing += StopMonitoring;
+    }
+
+    private void NavigateToAdapter(object sender, RoutedEventArgs e)
+    {
+        if (viewModel.ShowSettings && viewModel.CanSave)
+            viewModel.CloseSettings.Execute(null);
+    }
+
+    private void AdapterKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) NavigateToAdapter(sender, e);
     }
 
     private void StartMonitoring(object sender, RoutedEventArgs e)
@@ -99,20 +119,26 @@ public partial class MainWindow : Window
         var newDark = mode == "Dark" || (mode == "System" && SystemIsDark());
         if (dark == newDark) return;
         dark = newDark;
-        SetColor("Canvas", newDark ? "#18191D" : "#F5F6F8");
-        SetColor("Panel", newDark ? "#202126" : "#FFFFFF");
-        SetColor("PanelAlt", newDark ? "#292B32" : "#F7FAFD");
-        SetColor("Stroke", newDark ? "#35373E" : "#DBE4EF");
-        SetColor("Ink", newDark ? "#F3F7FF" : "#192A3E");
-        SetColor("Muted", newDark ? "#ACAFBB" : "#536985");
-        SetColor("Accent", newDark ? "#84BDFF" : "#2458CF");
-        SetColor("AccentSoft", newDark ? "#253851" : "#E6EFFF");
+        var variant = newDark ? "Dark" : "Light";
+        var theme = new ResourceDictionary
+        {
+            Source = new Uri($"/PresentationFramework.Fluent;component/Themes/Fluent.{variant}.xaml", UriKind.Relative)
+        };
+        Resources.MergedDictionaries.Clear();
+        Resources.MergedDictionaries.Add(theme);
+        SetColor("Canvas", newDark ? "#202020" : "#F3F3F3");
+        SetColor("Panel", newDark ? "#2B2B2B" : "#FBFBFB");
+        SetColor("PanelAlt", newDark ? "#303030" : "#EBEBEB");
+        SetColor("Stroke", newDark ? "#1B1B1B" : "#E5E5E5");
+        SetColor("Ink", newDark ? "#FFFFFF" : "#1A1A1A");
+        SetColor("Muted", newDark ? "#C6C6C6" : "#5D5D5D");
+        SetColor("Accent", newDark ? "#60CDFF" : "#0067C0");
+        SetColor("OnAccent", newDark ? "#141414" : "#FFFFFF");
+        SetColor("AccentSoft", newDark ? "#373737" : "#E5E5E5");
         SetColor("DownloadColor", newDark ? "#71B5FF" : "#3060E3");
         SetColor("UploadColor", newDark ? "#FFB567" : "#B45512");
         SetColor("Positive", newDark ? "#68DABD" : "#007D63");
-        SetColor("Negative", newDark ? "#FF8F9E" : "#B93556");
         SetColor("Caution", newDark ? "#FFC37C" : "#8C5300");
-        SetColor("Shade", newDark ? "#BA080C13" : "#96162438");
         Graph.InvalidateVisual();
         UpdateTitleBar(newDark);
     }

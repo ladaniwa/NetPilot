@@ -21,7 +21,7 @@ internal sealed class DashboardViewModel : INotifyPropertyChanged
     {
         this.service = service;
         Text = new UiText(service.Current.Language);
-        OpenSettings = new ActionCommand(_ => EditSettings());
+        OpenSettings = new ActionCommand(_ => { if (!ShowSettings) EditSettings(); });
         CloseSettings = new ActionCommand(_ => ShowSettings = false);
         SaveSettings = new ActionCommand(_ => _ = SaveAsync());
         ApplyAlias = new ActionCommand(_ => StageAlias());
@@ -96,9 +96,9 @@ internal sealed class DashboardViewModel : INotifyPropertyChanged
     public bool ShowSettings
     {
         get => showSettings;
-        set { showSettings = value; Notify(); Notify(nameof(DashboardEnabled)); }
+        set { showSettings = value; Notify(); Notify(nameof(ShowDashboard)); }
     }
-    public bool DashboardEnabled => !ShowSettings;
+    public bool ShowDashboard => !ShowSettings;
 
     public IReadOnlyList<Option> Languages => [new("ru", "Русский"), new("en", "English")];
     public IReadOnlyList<Option> Themes => [new("System", Text["System"]), new("Light", Text["Light"]), new("Dark", Text["Dark"])];

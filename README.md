@@ -1,13 +1,83 @@
-# <img src="App/Mark.png" width="36" alt=""> NetPilot 0.1.0
+# <img src="App/Mark.png" width="36" alt=""> NetPilot
 
-[Русский](README.ru.md) · [User guide](docs/USER.md) · [Build](docs/BUILD.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md)
+[![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) · [MIT](LICENSE)
 
-Compare an ADSL modem and a 4G connection side by side on Windows 10/11 x64. NetPilot is a WPF desktop monitor. It shows observed traffic, a 60-second graph, latency, jitter, packet loss, addresses, next hop and connection events. Select an interface to inspect its session and stability for games, streaming and downloads.
+[Русский](README.ru.md) · [User guide](docs/USER.md) · [Build guide](docs/BUILD.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
-Extract the entire self-contained folder and run **NetPilot.exe** as a regular user. No installation, account or separate runtime is required. In Settings choose English or Russian, a theme, interface names and sampling preferences.
+NetPilot is an open-source network monitor for Windows 10 and 11 (x64). It measures traffic and connection quality per adapter, so you can compare an Ethernet connection and a mobile uplink or see what changed when a connection became unstable.
 
-IPv4 ICMP to 1.1.1.1 is optional and enabled by default. A timeout alone cannot establish an outage. Throughput depends on actual activity. The app does not test maximum bandwidth, collect payloads, send telemetry or change routes. History stays in `%LOCALAPPDATA%\NetPilot`.
+![NetPilot Overview in English with a connection sidebar, traffic graph and quality indicators](docs/overview.en.png)
 
-## Credits
+*Overview with demonstration data.*
 
-Project owner — author and development lead. OpenAI Codex — AI co-author of code, tests and documentation. [MIT](LICENSE).
+## Download and run
+
+The portable release includes the .NET runtime and runs from an ordinary Windows account without administrator privileges.
+
+1. Download [NetPilot 0.1.0 for Windows x64](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip).
+2. Optionally verify the archive in PowerShell. Compare the output with the [published SHA-256 checksum](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip.sha256).
+
+   ```powershell
+   Get-FileHash .\NetPilot-0.1.0-win-x64.zip -Algorithm SHA256
+   ```
+
+3. Extract the entire archive and run **NetPilot.exe** from the extracted folder.
+
+See the [v0.1.0 release](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) for release notes and all assets.
+
+## Monitor a connection
+
+The **Connections** sidebar lists network adapters. Select one to inspect its traffic and network details. You can give adapters recognizable names such as ADSL and 4G.
+
+| View | What you can see or change |
+| --- | --- |
+| **Overview** | Download and upload rates, a 60-second traffic graph, latency, jitter, packet loss, and quality estimates for gaming, streaming and downloads. |
+| **Network details** | Observation time, session traffic totals, IP addresses, gateways, and the route used for the probe when available. |
+| **Link events** | Recent transitions across connections, including link and probe status changes. |
+| **Settings** | A dedicated page for language (English or Russian), theme (system, light or dark), adapter names, sampling interval, history retention and active probes. |
+
+<details>
+<summary>Settings in light mode</summary>
+
+![Settings page with demonstration connections](docs/settings.en.png)
+
+</details>
+
+## Example workflow with ADSL and 4G
+
+1. Name the connections and keep the two-second interval. A minute fills the graph and allows the loss window to collect up to 20 attempts.
+2. Start a typical download. Check which interface carries the traffic and how latency and jitter change under load.
+3. If a game disconnects, compare the time with the event log. A missed reply and a disconnected adapter have distinct entries.
+4. Export CSV to compare sessions by adapter ID and UTC timestamp. Selecting an adapter in NetPilot only changes the data on display.
+
+## Interpret the measurements
+
+- **Traffic.** NetPilot calculates download and upload rates from Windows interface counters. The graph shows actual activity, including local traffic. Measuring maximum bandwidth requires a separate test. A VPN and its underlying adapter can count the same traffic, so summing their rates can double-count it.
+- **Connection quality.** By default, NetPilot sends optional IPv4 ICMP probes to `1.1.1.1` and checks the source and route for each eligible interface. A reply measures the round trip to that target. A timeout can also indicate filtering. Quality estimates use latency, jitter and loss thresholds, so check the service you use when investigating its performance.
+- **Missing data.** A dash marks an unavailable measurement. Probe data may be unavailable when probes are off, the adapter has only IPv6, or Windows cannot provide enough information to attribute the probe to that interface.
+
+The [user guide](docs/USER.md) explains the status indicators, session totals and quality thresholds.
+
+## Local data
+
+Settings, daily samples and events are stored in `%LOCALAPPDATA%\NetPilot`. The default retention is seven UTC calendar days, including today. Use **Export CSV** to save retained measurements for analysis. NetPilot leaves Windows routes and network settings untouched. The application sends no telemetry and captures no packet payloads. Turn off active probes in **Settings** for passive monitoring.
+
+## Build and test
+
+Use the .NET 10 SDK on Windows x64. Run these commands from the repository root.
+
+```powershell
+dotnet build -c Release
+dotnet test -c Release --no-build
+dotnet publish App -c Release -r win-x64 --self-contained true -o artifacts/release
+```
+
+[Core](Core) contains Windows network integration, measurement and history. [App](App) contains the WPF interface and MVVM presentation logic. [Tests](Tests) covers measurement, storage and view-model behavior. See the [build guide](docs/BUILD.md) for local SDK setup, architecture and packaging.
+
+## Report an issue
+
+Open a [GitHub issue](https://github.com/ladaniwa/NetPilot/issues) with the NetPilot version, Windows version, adapter type and steps to reproduce. Redact IP addresses and adapter identifiers from screenshots or CSV attachments.
+
+## License and credits
+
+NetPilot is distributed under the [MIT License](LICENSE). The project owner is the author and development lead. OpenAI Codex is the AI co-author of code, tests and documentation.

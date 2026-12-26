@@ -1,8 +1,8 @@
 <Window x:Class="NetPilot.UI.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:NetPilot.UI"
- Icon="/NetPilot.ico" Title="NetPilot" Width="1180" Height="800" MinWidth="780" MinHeight="520" WindowStartupLocation="CenterScreen"
- UseLayoutRounding="True" FontFamily="Segoe UI" FontSize="13"
+ Icon="/NetPilot;component/NetPilot.ico" Title="NetPilot" Width="1180" Height="800" MinWidth="780" MinHeight="520" WindowStartupLocation="CenterScreen"
+ UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
  Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}">
  <Window.Resources>
   <BooleanToVisibilityConverter x:Key="Show"/>
@@ -15,14 +15,14 @@
    <Setter Property="FontSize" Value="12"/>
   </Style>
   <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-   <Setter Property="FontSize" Value="17"/>
+   <Setter Property="FontSize" Value="14"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
   <Style x:Key="Card" TargetType="Border">
    <Setter Property="Background" Value="{DynamicResource Panel}"/>
    <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
    <Setter Property="BorderThickness" Value="1"/>
-   <Setter Property="CornerRadius" Value="10"/>
+   <Setter Property="CornerRadius" Value="7"/>
    <Setter Property="Padding" Value="18,14"/>
    <Setter Property="Margin" Value="0,0,0,12"/>
   </Style>
@@ -40,104 +40,46 @@
     <DataTrigger Binding="{Binding IsDown}" Value="True"><Setter Property="Fill" Value="{DynamicResource Muted}"/></DataTrigger>
    </Style.Triggers>
   </Style>
-  <Style TargetType="Button">
-   <Setter Property="Background" Value="{DynamicResource Panel}"/>
-   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-   <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
-   <Setter Property="Padding" Value="13,8"/>
-   <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="Surface" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
-          BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource AccentSoft}"/></Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.7"/></Trigger>
-       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-   <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-   <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
-   <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-  </Style>
-  <Style TargetType="TextBox">
-   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-   <Setter Property="Background" Value="{DynamicResource PanelAlt}"/>
-   <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
-   <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
-   <Setter Property="Padding" Value="9,6"/>
-  </Style>
-  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
-  <Style TargetType="ComboBox">
-   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="ComboBox">
-      <Grid>
-       <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-        <ToggleButton.Template>
-         <ControlTemplate TargetType="ToggleButton">
-          <Border Background="{DynamicResource PanelAlt}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="6">
-           <TextBlock Text="⌄" Foreground="{DynamicResource Ink}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,4"/>
-          </Border>
-         </ControlTemplate>
-        </ToggleButton.Template>
-       </ToggleButton>
-       <ContentPresenter Margin="9,4,27,4" VerticalAlignment="Center" IsHitTestVisible="False"
-          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
-       <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-        <Border MinWidth="{TemplateBinding ActualWidth}" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Stroke}"
-            BorderThickness="1" CornerRadius="6" Padding="3">
-         <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
-        </Border>
-       </Popup>
-      </Grid>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <Style TargetType="ComboBoxItem">
-   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="ComboBoxItem">
-      <Border x:Name="Choice" Padding="8,6" CornerRadius="4" Background="Transparent"><ContentPresenter/></Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Choice" Property="Background" Value="{DynamicResource AccentSoft}"/></Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <Style TargetType="ListBoxItem">
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-   <Setter Property="Margin" Value="0,0,0,5"/>
+   <Setter Property="Margin" Value="0,1"/>
+   <EventSetter Event="PreviewMouseLeftButtonUp" Handler="NavigateToAdapter"/>
+   <EventSetter Event="KeyDown" Handler="AdapterKeyDown"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="ListBoxItem">
-      <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="10,12" CornerRadius="8">
-       <ContentPresenter/>
-      </Border>
+      <Grid>
+       <Border x:Name="Row" Background="Transparent" Padding="16,10,12,10" CornerRadius="4">
+        <ContentPresenter/>
+       </Border>
+       <Border x:Name="Indicator" HorizontalAlignment="Left" Width="3" Height="18" CornerRadius="2"/>
+      </Grid>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource PanelAlt}"/></Trigger>
-       <Trigger Property="IsSelected" Value="True">
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+         <Condition Binding="{Binding IsSelected,RelativeSource={RelativeSource Self}}" Value="True"/>
+         <Condition Binding="{Binding DataContext.ShowDashboard,RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True"/>
+        </MultiDataTrigger.Conditions>
         <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentSoft}"/>
-
-       </Trigger>
+        <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent}"/>
+       </MultiDataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
    </Setter>
+  </Style>
+  <Style x:Key="SettingRow" TargetType="Border" BasedOn="{StaticResource Card}">
+   <Setter Property="Margin" Value="0,0,0,3"/>
+   <Setter Property="Padding" Value="20,12"/>
+   <Setter Property="MinHeight" Value="64"/>
+  </Style>
+  <Style x:Key="Symbol" TargetType="TextBlock">
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+   <Setter Property="FontSize" Value="19"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="Margin" Value="0,0,17,0"/>
   </Style>
   <DataTemplate x:Key="Metric">
    <StackPanel Margin="0,0,8,0">
@@ -170,41 +112,51 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <Style x:Key="RailButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-   <Setter Property="Background" Value="Transparent"/>
-   <Setter Property="BorderBrush" Value="Transparent"/>
-   <Setter Property="FontWeight" Value="Normal"/>
-  </Style>
  </Window.Resources>
- <Grid>
-  <Grid IsEnabled="{Binding DashboardEnabled}">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="238"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-   <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0">
-    <DockPanel Margin="12,20,12,12">
-     <StackPanel DockPanel.Dock="Top" Margin="10,0,0,12">
-      <StackPanel Orientation="Horizontal" Margin="0,0,0,27">
-       <Image Source="/Mark.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
-       <TextBlock Text="NetPilot" FontWeight="SemiBold" FontSize="21" Margin="10,0,0,0" VerticalAlignment="Center"/>
-      </StackPanel>
-      <TextBlock Text="{Binding Text[Adapters]}" Style="{StaticResource MutedText}" FontWeight="SemiBold"/>
-     </StackPanel>
-     <StackPanel DockPanel.Dock="Bottom">
-      <Separator Background="{DynamicResource Stroke}" Margin="8,8"/>
-      <Button Command="{Binding OpenSettings}" Style="{StaticResource RailButton}">
-       <StackPanel Width="162" Orientation="Horizontal">
-        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" VerticalAlignment="Center" FontSize="16"/>
-        <TextBlock Text="{Binding Text[Settings]}" Margin="12,0,0,0"/>
+ <Grid x:Name="Shell" Background="{DynamicResource Canvas}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Background="Transparent">
+    <DockPanel Margin="12,24,6,16">
+     <StackPanel DockPanel.Dock="Top" Margin="16,0,0,10">
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,26">
+       <Image Source="/NetPilot;component/Mark.png" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+       <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="NetPilot" FontWeight="SemiBold" FontSize="17"/>
+        <TextBlock Text="{Binding Text[Monitor]}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
        </StackPanel>
-      </Button>
+      </StackPanel>
+      <TextBlock Text="{Binding Text[Adapters]}" Style="{StaticResource Heading}"/>
      </StackPanel>
-     <ListBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding Selected}" BorderThickness="0"
-              Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+     <Button DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" Command="{Binding OpenSettings}" Margin="0,10,0,0" AutomationProperties.Name="{Binding Text[Settings]}">
+      <Button.Template>
+       <ControlTemplate TargetType="Button">
+        <Grid>
+         <Border x:Name="Surface" CornerRadius="4" Background="Transparent" Padding="16,12">
+          <StackPanel Orientation="Horizontal">
+           <TextBlock Text="&#xE713;" Style="{StaticResource Symbol}"/>
+           <TextBlock Text="{Binding Text[Settings]}" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+          </StackPanel>
+         </Border>
+         <Border x:Name="Bar" HorizontalAlignment="Left" CornerRadius="2" Height="18" Width="3"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource PanelAlt}"/></Trigger>
+         <DataTrigger Binding="{Binding ShowSettings}" Value="True">
+          <Setter TargetName="Surface" Property="Background" Value="{DynamicResource AccentSoft}"/>
+          <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Accent}"/>
+         </DataTrigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate>
+      </Button.Template>
+     </Button>
+     <ListBox x:Name="AdapterList" ItemsSource="{Binding Adapters}" SelectedItem="{Binding Selected}" BorderThickness="0"
+              Padding="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
               AutomationProperties.Name="{Binding Text[Adapters]}">
       <ListBox.ItemTemplate>
        <DataTemplate>
         <DockPanel ToolTip="{Binding Name}">
-         <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource Muted}" FontFamily="Segoe MDL2 Assets"
-                    FontSize="17" VerticalAlignment="Top" Margin="0,2,10,0"/>
+         <TextBlock Text="{Binding Glyph}" Foreground="{DynamicResource Muted}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                    FontSize="17" VerticalAlignment="Top" Margin="0,2,15,0"/>
          <StackPanel>
           <DockPanel>
            <Ellipse DockPanel.Dock="Right" Style="{StaticResource StatusDot}" Margin="5,0,0,0"/>
@@ -225,16 +177,22 @@
      </ListBox>
     </DockPanel>
    </Border>
-   <DockPanel Grid.Column="1" Margin="26,19,24,8">
+   <DockPanel Grid.Column="1" x:Name="DashboardPage" Visibility="{Binding ShowDashboard,Converter={StaticResource Show}}" Margin="32,24,32,10">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
      <Button DockPanel.Dock="Right" Click="ExportClick" VerticalAlignment="Center" Margin="10,0,0,0">
       <StackPanel Orientation="Horizontal">
-       <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,9,0"/>
+       <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,9,0"/>
        <TextBlock Text="{Binding Text[Export]}"/>
       </StackPanel>
      </Button>
      <StackPanel>
-      <TextBlock Text="{Binding ActiveName}" ToolTip="{Binding ActiveName}" FontSize="27" FontWeight="SemiBold"/>
+      <DockPanel>
+       <StackPanel x:Name="Breadcrumb" Orientation="Horizontal">
+        <TextBlock Text="{Binding Text[Adapters]}" Foreground="{DynamicResource Muted}" FontSize="27" FontWeight="SemiBold"/>
+        <TextBlock Text="&#xE76C;" Style="{StaticResource Symbol}" FontSize="17" Margin="13,5,13,0" Foreground="{DynamicResource Muted}"/>
+       </StackPanel>
+       <TextBlock Text="{Binding ActiveName}" ToolTip="{Binding ActiveName}" FontSize="28" FontWeight="SemiBold"/>
+      </DockPanel>
       <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
        <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,7,0"/>
        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}"/>
@@ -301,31 +259,33 @@
           </Border>
          </StackPanel>
         </Border>
-        <TextBlock Text="{Binding Text[Suitability]}" Style="{StaticResource Heading}" Margin="0,5,0,12"/>
+        <TextBlock Text="{Binding Text[Suitability]}" Style="{StaticResource Heading}" Margin="0,8,0,9"/>
+        <Border Style="{StaticResource SettingRow}" Padding="20,15">
         <UniformGrid Columns="3">
          <DockPanel>
-          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE7FC;" Margin="0,0,11,0"/>
+          <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE7FC;" Margin="0,0,11,0"/>
           <StackPanel>
            <TextBlock Text="{Binding Text[Gaming]}" Style="{StaticResource MutedText}"/>
            <TextBlock Text="{Binding Gaming}" FontWeight="SemiBold" Margin="0,2,0,0"/>
           </StackPanel>
          </DockPanel>
          <DockPanel>
-          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE714;" Margin="0,0,11,0"/>
+          <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE714;" Margin="0,0,11,0"/>
           <StackPanel>
            <TextBlock Text="{Binding Text[Streaming]}" Style="{StaticResource MutedText}"/>
            <TextBlock Text="{Binding Streaming}" FontWeight="SemiBold" Margin="0,2,0,0"/>
           </StackPanel>
          </DockPanel>
          <DockPanel>
-          <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE896;" Margin="0,0,11,0"/>
+          <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="19" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="&#xE896;" Margin="0,0,11,0"/>
           <StackPanel>
            <TextBlock Text="{Binding Text[Downloads]}" Style="{StaticResource MutedText}"/>
            <TextBlock Text="{Binding Downloads}" FontWeight="SemiBold" Margin="0,2,0,0"/>
           </StackPanel>
          </DockPanel>
         </UniformGrid>
-        <TextBlock Text="{Binding Text[Heuristic]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,16,0,8"/>
+        </Border>
+        <TextBlock Text="{Binding Text[Heuristic]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,8"/>
        </StackPanel>
       </ScrollViewer>
      </TabItem>
@@ -387,52 +347,98 @@
      </TabItem>
     </TabControl>
    </DockPanel>
-  </Grid>
-  <Grid Background="{DynamicResource Shade}" Visibility="{Binding ShowSettings, Converter={StaticResource Show}}"
-        KeyboardNavigation.TabNavigation="Cycle">
-   <Border Style="{StaticResource Card}" Width="470" Margin="0,16" VerticalAlignment="Center" Padding="20" HorizontalAlignment="Center">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
-     <StackPanel>
-      <TextBlock Text="{Binding Text[Settings]}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,13"/>
-      <UniformGrid Columns="2" Margin="0,0,0,9">
-       <StackPanel Margin="0,0,6,0">
-        <TextBlock Text="{Binding Text[Language]}" Margin="0,0,0,4"/>
-        <ComboBox Height="33" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Id"
+   <DockPanel Grid.Column="1" x:Name="PreferencesPage" Margin="32,24,32,20"
+              Visibility="{Binding ShowSettings, Converter={StaticResource Show}}">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+     <Button Command="{Binding CloseSettings}" IsEnabled="{Binding CanSave}" ToolTip="{Binding Text[Back]}" AutomationProperties.Name="{Binding Text[Back]}"
+             Background="Transparent" BorderThickness="0" Padding="8" Margin="0,0,10,0">
+      <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+     </Button>
+     <TextBlock Text="{Binding Text[Settings]}" FontSize="28" FontWeight="SemiBold"/>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+      <Button Command="{Binding CloseSettings}" IsEnabled="{Binding CanSave}" Content="{Binding Text[Cancel]}" MinWidth="106" Margin="0,0,8,0"/>
+      <Button Command="{Binding SaveSettings}" Content="{Binding Text[Save]}" MinWidth="114" IsEnabled="{Binding CanSave}"
+              Background="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}"/>
+     </StackPanel>
+     <TextBlock Text="{Binding Feedback}" Foreground="{DynamicResource Caution}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="0,0,6,0">
+      <TextBlock Text="{Binding Text[Appearance]}" Style="{StaticResource Heading}" Margin="0,0,0,9"/>
+      <Border Style="{StaticResource SettingRow}">
+       <DockPanel>
+        <TextBlock Text="&#xE774;" Style="{StaticResource Symbol}"/>
+        <ComboBox DockPanel.Dock="Right" Width="174" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Id"
                   SelectedValue="{Binding EditLanguage}" AutomationProperties.Name="{Binding Text[Language]}"/>
-       </StackPanel>
-       <StackPanel Margin="6,0,0,0">
-        <TextBlock Text="{Binding Text[Theme]}" Margin="0,0,0,4"/>
-        <ComboBox Height="33" ItemsSource="{Binding Themes}" DisplayMemberPath="Label" SelectedValuePath="Id"
+        <TextBlock Text="{Binding Text[Language]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+       </DockPanel>
+      </Border>
+      <Border Style="{StaticResource SettingRow}">
+       <DockPanel>
+        <TextBlock Text="&#xE790;" Style="{StaticResource Symbol}"/>
+        <ComboBox DockPanel.Dock="Right" Width="174" ItemsSource="{Binding Themes}" DisplayMemberPath="Label" SelectedValuePath="Id"
                   SelectedValue="{Binding EditTheme}" AutomationProperties.Name="{Binding Text[Theme]}"/>
+        <TextBlock Text="{Binding Text[Theme]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+       </DockPanel>
+      </Border>
+      <TextBlock Text="{Binding Text[Monitoring]}" Style="{StaticResource Heading}" Margin="0,20,0,9"/>
+      <Border Style="{StaticResource SettingRow}">
+       <DockPanel>
+        <TextBlock Text="&#xE917;" Style="{StaticResource Symbol}"/>
+        <TextBox DockPanel.Dock="Right" Width="90" Text="{Binding EditInterval, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" AutomationProperties.Name="{Binding Text[Interval]}"/>
+        <TextBlock Text="{Binding Text[Interval]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+       </DockPanel>
+      </Border>
+      <Border Style="{StaticResource SettingRow}">
+       <DockPanel>
+        <TextBlock Text="&#xE81C;" Style="{StaticResource Symbol}"/>
+        <TextBox DockPanel.Dock="Right" Width="90" Text="{Binding EditRetention, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" AutomationProperties.Name="{Binding Text[Retention]}"/>
+        <TextBlock Text="{Binding Text[Retention]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+       </DockPanel>
+      </Border>
+      <Border Style="{StaticResource SettingRow}">
+       <DockPanel>
+        <TextBlock Text="&#xE968;" Style="{StaticResource Symbol}"/>
+        <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding EditProbes}" AutomationProperties.Name="{Binding Text[EnableProbes]}">
+         <CheckBox.Template>
+          <ControlTemplate TargetType="CheckBox">
+           <Border x:Name="Track" Width="40" Height="20" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Muted}" Background="Transparent">
+            <Ellipse x:Name="Thumb" Fill="{DynamicResource Muted}" HorizontalAlignment="Left" Width="12" Height="12" Margin="3,0"/>
+           </Border>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+             <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
+             <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+             <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource OnAccent}"/>
+             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+             <Setter TargetName="Thumb" Property="Width" Value="14"/>
+             <Setter TargetName="Thumb" Property="Height" Value="14"/>
+            </Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </CheckBox.Template>
+        </CheckBox>
+        <TextBlock Text="{Binding Text[EnableProbes]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+       </DockPanel>
+      </Border>
+      <TextBlock Text="{Binding Text[Alias]}" Style="{StaticResource Heading}" Margin="0,20,0,9"/>
+      <Border Style="{StaticResource SettingRow}">
+       <StackPanel>
+        <ComboBox ItemsSource="{Binding AliasOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedAliasId}" Margin="0,0,0,8" AutomationProperties.Name="{Binding Text[Adapters]}"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Command="{Binding ApplyAlias}" Content="{Binding Text[ApplyAlias]}" Margin="7,0,0,0"/>
+         <TextBox Text="{Binding AliasText, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" AutomationProperties.Name="{Binding Text[Alias]}"/>
+        </DockPanel>
+        <TextBlock Text="{Binding Text[AliasHint]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
        </StackPanel>
-      </UniformGrid>
-      <UniformGrid Columns="2" Margin="0,0,0,12">
-       <StackPanel Margin="0,0,6,0">
-        <TextBlock Text="{Binding Text[Interval]}" Margin="0,0,0,4"/>
-        <TextBox Text="{Binding EditInterval, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" AutomationProperties.Name="{Binding Text[Interval]}"/>
-       </StackPanel>
-       <StackPanel Margin="6,0,0,0">
-        <TextBlock Text="{Binding Text[Retention]}" Margin="0,0,0,4"/>
-        <TextBox Text="{Binding EditRetention, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" AutomationProperties.Name="{Binding Text[Retention]}"/>
-       </StackPanel>
-      </UniformGrid>
-      <CheckBox Content="{Binding Text[EnableProbes]}" IsChecked="{Binding EditProbes}" Margin="0,0,0,14"/>
-      <TextBlock Text="{Binding Text[Alias]}" FontWeight="SemiBold" Margin="0,0,0,5"/>
-      <ComboBox Height="33" ItemsSource="{Binding AliasOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
-                SelectedValue="{Binding SelectedAliasId}" Margin="0,0,0,6" AutomationProperties.Name="{Binding Text[Adapters]}"/>
-      <DockPanel>
-       <Button DockPanel.Dock="Right" Command="{Binding ApplyAlias}" Content="{Binding Text[ApplyAlias]}" Margin="7,0,0,0"/>
-       <TextBox Text="{Binding AliasText, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" AutomationProperties.Name="{Binding Text[Alias]}"/>
-      </DockPanel>
-      <TextBlock Text="{Binding Text[AliasHint]}" Style="{StaticResource MutedText}" Margin="0,5,0,10"/>
-      <TextBlock Text="{Binding Feedback}" Foreground="{DynamicResource Caution}" TextWrapping="Wrap"/>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-       <Button Command="{Binding CloseSettings}" Content="{Binding Text[Cancel]}" Margin="0,0,8,0"/>
-       <Button Command="{Binding SaveSettings}" Content="{Binding Text[Save]}" IsEnabled="{Binding CanSave}" Style="{StaticResource Primary}"/>
-      </StackPanel>
+      </Border>
      </StackPanel>
     </ScrollViewer>
-   </Border>
-  </Grid>
+   </DockPanel>
  </Grid>
 </Window>
