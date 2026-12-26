@@ -1,3 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>NetPilot.Core</AssemblyName>
+    <PackageId>NetPilot.Core</PackageId>
+    <Authors>ladaniwa</Authors>
+    <Description>Per-interface Windows x64 network monitoring, traffic counters, route-checked IPv4 probes and local history for .NET 10.</Description>
+    <PackageTags>windows;network;monitoring;icmp;netpilot</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>Mark.png</PackageIcon>
+    <PackageProjectUrl>https://github.com/ladaniwa/NetPilot</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ladaniwa/NetPilot</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../App/Mark.png" Pack="true" PackagePath="/"/>
+    <None Update="README.md" Pack="true" PackagePath="/"/>
+  </ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="Tests" /></ItemGroup>
 </Project>

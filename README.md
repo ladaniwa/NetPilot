@@ -62,6 +62,10 @@ The [user guide](docs/USER.md) explains the status indicators, session totals an
 
 Settings, daily samples and events are stored in `%LOCALAPPDATA%\NetPilot`. The default retention is seven UTC calendar days, including today. Use **Export CSV** to save retained measurements for analysis. NetPilot leaves Windows routes and network settings untouched. The application sends no telemetry and captures no packet payloads. Turn off active probes in **Settings** for passive monitoring.
 
+## NuGet package
+
+[NetPilot.Core](Core/README.md) exposes the monitoring service for .NET 10 Windows x64 applications. The [GitHub Packages feed](https://github.com/ladaniwa/NetPilot/packages) is for developers. For the desktop app use the ZIP in Releases.
+
 ## Build and test
 
 Use the .NET 10 SDK on Windows x64. Run these commands from the repository root.
@@ -80,4 +84,4 @@ Open a [GitHub issue](https://github.com/ladaniwa/NetPilot/issues) with the NetP
 
 ## License and credits
 
-NetPilot is distributed under the [MIT License](LICENSE). The project owner is the author and development lead. OpenAI Codex is the AI co-author of code, tests and documentation.
+NetPilot is distributed under the [MIT License](LICENSE). [ladaniwa](https://github.com/ladaniwa) is the author and development lead. [OpenAI Codex](https://github.com/codex) is the AI co-author of code, tests and documentation. See [Contributors](CONTRIBUTORS.md).
