@@ -13,9 +13,15 @@ public partial class MainWindow : Window
     private readonly DashboardViewModel viewModel;
     private readonly CancellationTokenSource stop = new();
     private Task? monitorTask;
+    private Task exportTask = Task.CompletedTask;
     private bool closing;
     private bool closed;
     private bool? dark;
+    private TrayIcon? tray;
+    private WindowState restoreState;
+    internal MonitorService Monitor => service;
+    internal CancellationToken Lifetime => stop.Token;
+    internal Dashboard? Latest { get; private set; }
 
     public MainWindow() : this(new MonitorService()) { }
 
@@ -33,12 +39,50 @@ public partial class MainWindow : Window
         };
         viewModel = new DashboardViewModel(service);
         DataContext = viewModel;
-        viewModel.PreferencesChanged += ApplyTheme;
+        viewModel.PreferencesChanged += () =>
+        {
+            ApplyTheme();
+            HistoryView.RefreshPreferences();
+        };
         ApplyTheme();
         SourceInitialized += (_, _) => UpdateTitleBar(dark == true);
         SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
         Loaded += StartMonitoring;
         Closing += StopMonitoring;
+        StateChanged += WindowStateChanged;
+    }
+
+    private void WindowStateChanged(object? sender, EventArgs e)
+    {
+        if (closing) return;
+        if (WindowState != WindowState.Minimized)
+        {
+            restoreState = WindowState;
+            tray?.Dispose();
+            tray = null;
+            return;
+        }
+        if (!service.Current.MinimizeToTray || tray != null) return;
+        try
+        {
+            tray = new TrayIcon(service.Current.Language, RestoreFromTray, Close);
+            Hide();
+        }
+        catch (Exception ex) when (ex is Win32Exception or System.IO.IOException or ArgumentException)
+        {
+            // Leave the minimized window on the taskbar if the notification area is unavailable.
+            tray?.Dispose();
+            tray = null;
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        if (closing) return;
+        Show();
+        WindowState = restoreState;
+        Activate();
+        if (Latest != null) viewModel.Update(Latest);
     }
 
     private void NavigateToAdapter(object sender, RoutedEventArgs e)
@@ -76,7 +120,11 @@ public partial class MainWindow : Window
     {
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
         {
-            if (!closing) viewModel.Update(dashboard);
+            if (closing) return;
+            Latest = dashboard;
+            if (WindowState == WindowState.Minimized) return;
+            viewModel.Update(dashboard);
+            HistoryView.OnSnapshot(dashboard);
         });
     }
 
@@ -86,10 +134,13 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (closing) return;
         closing = true;
+        tray?.Dispose();
+        tray = null;
         service.Updated -= OnDashboardUpdated;
         SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
         stop.Cancel();
         if (monitorTask is not null) await monitorTask;
+        await Task.WhenAll(exportTask, HistoryView.PendingExport);
         stop.Dispose();
         closed = true;
         await Dispatcher.InvokeAsync(Close);
@@ -104,7 +155,9 @@ public partial class MainWindow : Window
             FileName = $"NetPilot-{DateTime.Now:yyyy-MM-dd}.csv",
             AddExtension = true
         };
-        if (dialog.ShowDialog(this) == true) await viewModel.ExportAsync(dialog.FileName);
+        if (!exportTask.IsCompleted || dialog.ShowDialog(this) != true || closing) return;
+        exportTask = viewModel.ExportAsync(dialog.FileName, stop.Token);
+        await exportTask;
     }
 
     private void OnSystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

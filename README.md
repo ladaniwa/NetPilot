@@ -10,7 +10,17 @@ NetPilot is an open-source network monitor for Windows 10 and 11 (x64). It measu
 
 *Overview from `main` with demonstration data. The blue and orange traces in the icon match the download and upload lines on the chart.*
 
-## Download and run
+## Try 0.2.0 on `main`
+
+Open **Compare**, select a connection in the sidebar and click **Pin selected**. Repeat for the second connection. The shared scale makes it easier to see which link carried a download and how its latency changed.
+
+![Two connections side by side with demonstration data](docs/comparison.en.png)
+
+An optional second IPv4 target helps check whether another host replies when the first times out. Targets alternate, so a two-second interval checks each about every four seconds. Gaming, streaming and download estimates use the primary target.
+
+To try 0.2.0, [build from source](docs/BUILD.md) or download **NetPilot-win-x64** from a successful [main workflow run](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml?query=branch%3Amain). GitHub requires sign-in for artifact downloads.
+
+## Stable release 0.1.0
 
 The portable release includes the .NET runtime and runs from an ordinary Windows account without administrator privileges.
 
@@ -33,8 +43,8 @@ The **Connections** sidebar lists network adapters. Select one to inspect its tr
 | --- | --- |
 | **Overview** | Download and upload rates, a 60-second traffic graph, latency, jitter, packet loss, and quality estimates for gaming, streaming and downloads. |
 | **Network details** | Observation time, session traffic totals, IP addresses, gateways, and the route used for the probe when available. |
-| **Link events** | Recent transitions across connections, including link and probe status changes. |
-| **Settings** | A dedicated page for language (English or Russian), theme (system, light or dark), adapter names, sampling interval, history retention and active probes. |
+| **Link events** | Filter by connection and time, inspect outage durations and export events or samples. |
+| **Settings** | Language, theme, adapter names and visibility, sampling interval, history retention, probe targets and tray mode. |
 
 <details>
 <summary>Settings in light mode</summary>

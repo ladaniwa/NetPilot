@@ -15,6 +15,9 @@ public sealed class TrafficChart : FrameworkElement
     public static readonly DependencyProperty CultureProperty = DependencyProperty.Register(
         nameof(Culture), typeof(CultureInfo), typeof(TrafficChart),
         new FrameworkPropertyMetadata(CultureInfo.InvariantCulture, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty TimelineProperty = DependencyProperty.Register(
+        nameof(Timeline), typeof(ComparisonTimeline), typeof(TrafficChart),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public IReadOnlyList<PointSample>? Samples
     {
@@ -24,17 +27,20 @@ public sealed class TrafficChart : FrameworkElement
 
     public string Unit { get => (string)GetValue(UnitProperty); set => SetValue(UnitProperty, value); }
     public CultureInfo Culture { get => (CultureInfo)GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
+    public ComparisonTimeline? Timeline
+    {
+        get => (ComparisonTimeline?)GetValue(TimelineProperty);
+        set => SetValue(TimelineProperty, value);
+    }
 
     protected override void OnRender(DrawingContext drawing)
     {
         base.OnRender(drawing);
-        var now = DateTimeOffset.UtcNow;
-        var start = now.AddSeconds(-60);
+        var timeline = Timeline ?? ComparisonTimeline.Create(DateTimeOffset.UtcNow, Samples ?? []);
+        var now = timeline.End;
+        var start = timeline.Start;
         var points = Samples?.Where(sample => sample.Time >= start && sample.Time <= now).OrderBy(sample => sample.Time).ToArray() ?? [];
-        var peak = points.SelectMany(sample => new[] { sample.DownMbps, sample.UpMbps })
-            .Where(value => value is double number && double.IsFinite(number) && number >= 0)
-            .Select(value => value!.Value).DefaultIfEmpty(0).Max();
-        var maximum = Scale(peak);
+        var maximum = timeline.Maximum;
         var width = Math.Max(0, ActualWidth - 6);
         var height = Math.Max(0, ActualHeight - 17);
         var gridPen = new Pen(ResourceBrush("Stroke"), 1);
@@ -92,7 +98,8 @@ public sealed class TrafficChart : FrameworkElement
                     continue;
                 }
 
-                var point = new Point((sample.Time - start).TotalSeconds * width / 60, 14 + height * (1 - current / maximum));
+                var point = new Point((sample.Time - start).TotalSeconds * width / ComparisonTimeline.DurationSeconds,
+                    14 + height * (1 - current / maximum));
                 if (previousTime is { } time && (sample.Time - time).TotalSeconds > gapLimit) PaintRun();
                 run.Add(point);
                 previousTime = sample.Time;
@@ -103,11 +110,4 @@ public sealed class TrafficChart : FrameworkElement
 
     private Brush ResourceBrush(string key) => (Brush)FindResource(key);
 
-    private static double Scale(double peak)
-    {
-        if (peak <= 0) return 1;
-        var power = Math.Pow(10, Math.Floor(Math.Log10(Math.Max(.01, peak))));
-        var normalized = peak / power;
-        return (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * power;
-    }
 }

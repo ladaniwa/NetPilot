@@ -4,9 +4,14 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>NetPilot</AssemblyName>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>NetPilot.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
   <ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="Tests" /></ItemGroup>
   <ItemGroup><Resource Include="NetPilot.ico" /></ItemGroup>

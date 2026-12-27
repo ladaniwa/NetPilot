@@ -91,6 +91,26 @@
    </StackPanel>
   </DataTemplate>
   <ItemsPanelTemplate x:Key="ThreeMetrics"><UniformGrid Columns="3"/></ItemsPanelTemplate>
+   <DataTemplate x:Key="CompactMetric">
+    <StackPanel Margin="0,0,4,0">
+     <TextBlock Text="{Binding Label}" Style="{StaticResource MutedText}" ToolTip="{Binding Label}"/>
+     <TextBlock Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0"/>
+     <TextBlock Text="{Binding Unit}" Style="{StaticResource MutedText}"/>
+    </StackPanel>
+   </DataTemplate>
+   <DataTemplate x:Key="SecondaryProbe">
+    <StackPanel>
+     <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Status}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,3,0,8"/>
+     <ItemsControl ItemsSource="{Binding Metrics}" ItemTemplate="{StaticResource CompactMetric}" ItemsPanel="{StaticResource ThreeMetrics}"/>
+     <TextBlock Text="{Binding DataContext.Text[LastProbe],RelativeSource={RelativeSource AncestorType=Window}}"
+                Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+     <TextBlock Text="{Binding Time}"/>
+     <TextBlock Text="{Binding DataContext.Text[ProbeRoute],RelativeSource={RelativeSource AncestorType=Window}}"
+                Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+     <TextBlock Text="{Binding Route}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </DataTemplate>
   <Style TargetType="TabItem">
    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
    <Setter Property="Cursor" Value="Hand"/>
@@ -162,7 +182,7 @@
            <Ellipse DockPanel.Dock="Right" Style="{StaticResource StatusDot}" Margin="5,0,0,0"/>
            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
           </DockPanel>
-          <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="0,3,0,0"/>
+           <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Style="{StaticResource StatusText}" Margin="0,3,0,0"/>
           <TextBlock Text="{Binding Rates}" Margin="0,4,0,0">
            <TextBlock.Style>
             <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
@@ -180,6 +200,15 @@
    <DockPanel Grid.Column="1" x:Name="DashboardPage" Visibility="{Binding ShowDashboard,Converter={StaticResource Show}}" Margin="32,24,32,10">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
      <Button DockPanel.Dock="Right" Click="ExportClick" VerticalAlignment="Center" Margin="10,0,0,0">
+      <Button.Style>
+       <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsSelected,ElementName=HistoryTab}" Value="True">
+          <Setter Property="Visibility" Value="Collapsed"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </Button.Style>
       <StackPanel Orientation="Horizontal">
        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,9,0"/>
        <TextBlock Text="{Binding Text[Export]}"/>
@@ -191,9 +220,35 @@
         <TextBlock Text="{Binding Text[Adapters]}" Foreground="{DynamicResource Muted}" FontSize="27" FontWeight="SemiBold"/>
         <TextBlock Text="&#xE76C;" Style="{StaticResource Symbol}" FontSize="17" Margin="13,5,13,0" Foreground="{DynamicResource Muted}"/>
        </StackPanel>
-       <TextBlock Text="{Binding ActiveName}" ToolTip="{Binding ActiveName}" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock FontSize="28" FontWeight="SemiBold" ToolTip="{Binding RelativeSource={RelativeSource Self},Path=Text}">
+         <TextBlock.Style>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+           <Setter Property="Text" Value="{Binding ActiveName}"/>
+           <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected,ElementName=ComparisonTab}" Value="True">
+             <Setter Property="Text" Value="{Binding Text[Compare]}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected,ElementName=HistoryTab}" Value="True">
+             <Setter Property="Text" Value="{Binding Text[Events]}"/>
+            </DataTrigger>
+           </Style.Triggers>
+          </Style>
+         </TextBlock.Style>
+        </TextBlock>
       </DockPanel>
-      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+       <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+        <StackPanel.Style>
+         <Style TargetType="StackPanel">
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding IsSelected,ElementName=ComparisonTab}" Value="True">
+            <Setter Property="Visibility" Value="Collapsed"/>
+           </DataTrigger>
+           <DataTrigger Binding="{Binding IsSelected,ElementName=HistoryTab}" Value="True">
+            <Setter Property="Visibility" Value="Collapsed"/>
+           </DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </StackPanel.Style>
        <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,7,0"/>
        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}"/>
        <TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" ToolTip="{Binding Text[Duration]}"/>
@@ -255,7 +310,10 @@
            <TextBlock Text="{Binding Text[MinuteAgo]}" Style="{StaticResource MutedText}"/>
           </DockPanel>
           <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Stroke}" Margin="0,15,0,0" Padding="0,13,0,0">
-           <ItemsControl ItemsSource="{Binding ProbeMetrics}" ItemTemplate="{StaticResource Metric}" ItemsPanel="{StaticResource ThreeMetrics}" ToolTip="{Binding Text[Probe]}"/>
+            <StackPanel>
+             <TextBlock Text="{Binding PrimaryCaption}" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+             <ItemsControl ItemsSource="{Binding ProbeMetrics}" ItemTemplate="{StaticResource Metric}" ItemsPanel="{StaticResource ThreeMetrics}"/>
+            </StackPanel>
           </Border>
          </StackPanel>
         </Border>
@@ -286,9 +344,100 @@
         </UniformGrid>
         </Border>
         <TextBlock Text="{Binding Text[Heuristic]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,8"/>
+         <Border Style="{StaticResource Card}" Visibility="{Binding HasSecondary,Converter={StaticResource Show}}">
+          <ContentControl Content="{Binding Secondary}" ContentTemplate="{StaticResource SecondaryProbe}"/>
+         </Border>
        </StackPanel>
       </ScrollViewer>
      </TabItem>
+      <TabItem x:Name="ComparisonTab" Header="{Binding Text[Compare]}">
+       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,4,0">
+         <DockPanel Margin="0,0,0,12" MinHeight="32">
+          <Button DockPanel.Dock="Right" Content="{Binding Text[PinSelected]}" Command="{Binding PinSelected}"
+                  IsEnabled="{Binding CanPinSelected}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+          <TextBlock Text="{Binding ComparisonHint}" Style="{StaticResource MutedText}"
+                     TextWrapping="Wrap" VerticalAlignment="Center"/>
+         </DockPanel>
+         <ItemsControl ItemsSource="{Binding ComparisonCards}">
+          <ItemsControl.ItemsPanel>
+           <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+           <DataTemplate>
+            <Border Style="{StaticResource Card}" Margin="0,0,6,6" Padding="12">
+             <StackPanel>
+              <DockPanel>
+               <Button DockPanel.Dock="Right" Content="{Binding DataContext.Text[Unpin],RelativeSource={RelativeSource AncestorType=Window}}"
+                       IsEnabled="{Binding DataContext.CanSave,RelativeSource={RelativeSource AncestorType=Window}}"
+                       Command="{Binding DataContext.Unpin,RelativeSource={RelativeSource AncestorType=Window}}"
+                       CommandParameter="{Binding Id}" Margin="6,0,0,0" Padding="7,3"/>
+               <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/>
+              </DockPanel>
+              <DockPanel Margin="0,5,0,12">
+               <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,7,0"/>
+               <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Style="{StaticResource StatusText}"/>
+              </DockPanel>
+              <UniformGrid Columns="2">
+               <StackPanel>
+                <TextBlock Text="{Binding Rates[0].Label}" Foreground="{DynamicResource DownloadColor}"/>
+                <TextBlock Text="{Binding Rates[0].Value}" FontSize="19" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Rates[0].Unit}" Style="{StaticResource MutedText}"/>
+               </StackPanel>
+               <StackPanel>
+                <TextBlock Text="{Binding Rates[1].Label}" Foreground="{DynamicResource UploadColor}"/>
+                <TextBlock Text="{Binding Rates[1].Value}" FontSize="19" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Rates[1].Unit}" Style="{StaticResource MutedText}"/>
+               </StackPanel>
+              </UniformGrid>
+              <ui:TrafficChart Height="115" Margin="0,9,0,0" Samples="{Binding History}"
+                               Unit="{Binding DataContext.Text[RateUnit],RelativeSource={RelativeSource AncestorType=Window}}"
+                               Culture="{Binding DataContext.Text.Culture,RelativeSource={RelativeSource AncestorType=Window}}"
+                               Timeline="{Binding DataContext.ComparisonTimeline,RelativeSource={RelativeSource AncestorType=Window}}"
+                               AutomationProperties.Name="{Binding DataContext.Text[Traffic],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <DockPanel Margin="0,4,0,10">
+               <TextBlock DockPanel.Dock="Right" Text="{Binding DataContext.Text[Now],RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource MutedText}"/>
+               <TextBlock Text="{Binding DataContext.Text[MinuteAgo],RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource MutedText}"/>
+              </DockPanel>
+              <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+               <StackPanel>
+                <TextBlock Text="{Binding PrimaryCaption}" Style="{StaticResource Heading}" ToolTip="{Binding PrimaryCaption}" Margin="0,0,0,6"/>
+                <ItemsControl ItemsSource="{Binding PrimaryMetrics}" ItemTemplate="{StaticResource CompactMetric}" ItemsPanel="{StaticResource ThreeMetrics}"/>
+                <TextBlock Text="{Binding DataContext.Text[Suitability],RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource Heading}" Margin="0,9,0,5"/>
+                <ItemsControl ItemsSource="{Binding Quality}">
+                 <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                   <Grid Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.35*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,6,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                   </Grid>
+                  </DataTemplate>
+                 </ItemsControl.ItemTemplate>
+                </ItemsControl>
+               </StackPanel>
+              </Border>
+              <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,10,0,0"
+                      Visibility="{Binding HasSecondary,Converter={StaticResource Show}}">
+               <ContentControl Content="{Binding Secondary}" ContentTemplate="{StaticResource SecondaryProbe}"/>
+              </Border>
+             </StackPanel>
+            </Border>
+           </DataTemplate>
+          </ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <TextBlock Text="{Binding Text[Heuristic]}" TextWrapping="Wrap" Margin="0,2,0,8">
+          <TextBlock.Style>
+           <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Style.Triggers>
+             <DataTrigger Binding="{Binding ComparisonCards.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers>
+           </Style>
+          </TextBlock.Style>
+         </TextBlock>
+        </StackPanel>
+       </ScrollViewer>
+      </TabItem>
      <TabItem Header="{Binding Text[Network]}">
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
        <StackPanel>
@@ -312,38 +461,8 @@
        </StackPanel>
       </ScrollViewer>
      </TabItem>
-     <TabItem Header="{Binding Text[Events]}">
-      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-       <StackPanel>
-        <Border Style="{StaticResource Card}">
-         <StackPanel>
-          <TextBlock Text="{Binding Text[Events]}" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
-          <TextBlock Text="{Binding Text[NoEvents]}">
-           <TextBlock.Style>
-            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
-             <Style.Triggers>
-              <DataTrigger Binding="{Binding HasEvents}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-             </Style.Triggers>
-            </Style>
-           </TextBlock.Style>
-          </TextBlock>
-          <ItemsControl ItemsSource="{Binding Events}">
-           <ItemsControl.ItemTemplate>
-            <DataTemplate>
-             <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,6">
-              <DockPanel>
-               <TextBlock DockPanel.Dock="Left" Text="{Binding Time}" Style="{StaticResource MutedText}" Width="101"/>
-               <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource StatusText}" Margin="7,0,0,0"/>
-               <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" ToolTip="{Binding Name}"/>
-              </DockPanel>
-             </Border>
-            </DataTemplate>
-           </ItemsControl.ItemTemplate>
-          </ItemsControl>
-         </StackPanel>
-        </Border>
-       </StackPanel>
-      </ScrollViewer>
+     <TabItem x:Name="HistoryTab" Header="{Binding Text[Events]}">
+       <ui:EventHistory x:Name="HistoryView"/>
      </TabItem>
     </TabControl>
    </DockPanel>
@@ -425,6 +544,36 @@
         <TextBlock Text="{Binding Text[EnableProbes]}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
        </DockPanel>
       </Border>
+      <Border Style="{StaticResource SettingRow}">
+       <StackPanel>
+        <TextBlock Text="{Binding Text[SecondaryTarget]}" Style="{StaticResource Heading}" Margin="0,0,0,7"/>
+        <TextBox Text="{Binding EditSecondaryTarget,UpdateSourceTrigger=PropertyChanged}"
+                 MinWidth="155" HorizontalAlignment="Left" AutomationProperties.Name="{Binding Text[SecondaryTarget]}"/>
+        <TextBlock Text="{Binding Text[SecondaryHint]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource SettingRow}">
+       <CheckBox IsChecked="{Binding EditMinimizeToTray}">
+        <TextBlock Text="{Binding Text[MinimizeToTray]}" TextWrapping="Wrap"/>
+       </CheckBox>
+      </Border>
+      <StackPanel Visibility="{Binding HasEditAdapters,Converter={StaticResource Show}}">
+       <TextBlock Text="{Binding Text[VisibleAdapters]}" Style="{StaticResource Heading}" Margin="0,20,0,9"/>
+       <Border Style="{StaticResource SettingRow}">
+        <StackPanel>
+         <ItemsControl ItemsSource="{Binding EditAdapterVisibility}">
+          <ItemsControl.ItemTemplate>
+           <DataTemplate>
+            <CheckBox IsChecked="{Binding IsVisible,UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,2">
+             <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+            </CheckBox>
+           </DataTemplate>
+          </ItemsControl.ItemTemplate>
+         </ItemsControl>
+         <TextBlock Text="{Binding Text[VisibilityHint]}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel>
+       </Border>
+      </StackPanel>
       <TextBlock Text="{Binding Text[Alias]}" Style="{StaticResource Heading}" Margin="0,20,0,9"/>
       <Border Style="{StaticResource SettingRow}">
        <StackPanel>

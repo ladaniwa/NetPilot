@@ -99,7 +99,7 @@ public class MeasurementTests
     {
         public List<Link> Links = [Nic];
         public List<Link> Read() => Links;
-        public Task<Probe[]> Measure(List<Link> links, bool enabled, CancellationToken token) =>
+        public Task<Probe[]> Measure(List<Link> links, bool enabled, string target, CancellationToken token) =>
             Task.FromResult(links.Select(_ => new Probe(Reach.Online, 8)).ToArray());
     }
 

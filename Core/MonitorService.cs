@@ -8,7 +8,13 @@ public sealed class MonitorService
     readonly INetwork network;
     readonly History storage;
     readonly Dictionary<string, Metrics> metrics = new();
-    readonly Dictionary<string, (bool IsUp, Reach Status, string Name)> previous = new();
+    readonly LinkJournal journal = new();
+    TimeSpan? lastSample;
+    DateTimeOffset lastUtc;
+    int lastInterval;
+    bool interrupted;
+    string? nextTarget;
+    int running;
     readonly Lock preferences = new();
     readonly List<LinkEvent> events = new();
     volatile Settings current = new();
@@ -38,14 +44,32 @@ public sealed class MonitorService
         }
     });
 
-    public Task ExportAsync(string path) => Task.Run(() =>
+    public Task ExportAsync(string path) => ExportAsync(path, CancellationToken.None);
+
+    public Task ExportAsync(string path, CancellationToken token) => Task.Run(() =>
     {
         lock (preferences) storage.Prune(DateTimeOffset.UtcNow, current.RetentionDays);
-        storage.Export(path);
-    });
+        storage.Export(path, token);
+    }, token);
+
+    public Task<IReadOnlyList<LinkEvent>> EventsAsync(HistoryFilter filter, CancellationToken token = default)
+        => Task.Run(() =>
+        {
+            lock (preferences) storage.Prune(DateTimeOffset.UtcNow, current.RetentionDays);
+            return storage.Query(filter, token);
+        }, token);
+
+    public Task ExportAsync(string path, HistoryFilter filter, bool eventsOnly, CancellationToken token = default)
+        => Task.Run(() =>
+        {
+            lock (preferences) storage.Prune(DateTimeOffset.UtcNow, current.RetentionDays);
+            storage.Export(path, filter, eventsOnly, token);
+        }, token);
 
     public async Task RunAsync(CancellationToken token)
     {
+        if (Interlocked.Exchange(ref running, 1) != 0)
+            throw new InvalidOperationException("Monitor is already running.");
         var timer = Stopwatch.StartNew();
         try
         {
@@ -56,7 +80,7 @@ public sealed class MonitorService
                 catch (Exception ex) when (ex is NetworkInformationException or InvalidOperationException
                     or NotSupportedException or System.Net.Sockets.SocketException)
                 {
-                    metrics.Clear();
+                    interrupted = true;
                     Updated?.Invoke(new([], events.ToArray(), configError, true));
                 }
                 var remaining = TimeSpan.FromSeconds(current.IntervalSeconds) - (timer.Elapsed - start);
@@ -65,32 +89,39 @@ public sealed class MonitorService
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally
+        {
+            interrupted = true;
+            Volatile.Write(ref running, 0);
+        }
     }
 
     internal async Task Sample(DateTimeOffset now, TimeSpan elapsed, CancellationToken token)
     {
         var settings = current;
+        var limit = TimeSpan.FromSeconds(Math.Max(lastInterval, settings.IntervalSeconds) * 2 + 3);
+        bool gap = interrupted || lastSample is { } last &&
+            (elapsed <= last || elapsed - last > limit || now < lastUtc || now - lastUtc > limit);
+        var target = !gap && settings.ProbesEnabled && nextTarget == settings.SecondaryTarget && nextTarget != null
+            ? nextTarget : ProbeTargets.Primary;
         var links = network.Read();
-        var probes = await network.Measure(links, settings.ProbesEnabled, token).ConfigureAwait(false);
+        var probes = await network.Measure(links, settings.ProbesEnabled, target, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        var changes = new List<LinkEvent>();
+        if (probes.Length != links.Count) throw new InvalidOperationException("Incomplete network snapshot.");
+        if (gap) metrics.Clear();
+        interrupted = false;
+        lastSample = elapsed;
+        lastUtc = now;
+        lastInterval = settings.IntervalSeconds;
+        nextTarget = settings.ProbesEnabled && target == ProbeTargets.Primary ? settings.SecondaryTarget : null;
         var adapters = new List<Adapter>();
         foreach (var (link, probe) in links.Zip(probes))
         {
             if (!metrics.TryGetValue(link.Id, out var state)) metrics[link.Id] = state = new();
-            var a = state.Observe(link, probe, now, elapsed);
-            if (previous.TryGetValue(a.Id, out var old) && (old.Status != a.Status || old.IsUp != a.IsUp))
-                changes.Add(new(now, a.Id, a.Name, a.Status));
-            previous[a.Id] = (a.IsUp, a.Status, a.Name);
-            adapters.Add(a);
+            adapters.Add(state.Observe(link, probe, now, elapsed, target, settings.SecondaryTarget));
         }
-        foreach (var id in previous.Keys.Where(id => !links.Any(l => l.Id == id)).ToArray())
-        {
-            var old = previous[id];
-            if (old.IsUp) changes.Add(new(now, id, old.Name, Reach.Down));
-            previous[id] = (false, Reach.Down, old.Name);
-            metrics.Remove(id);
-        }
+        foreach (var id in metrics.Keys.Where(id => !links.Any(l => l.Id == id)).ToArray()) metrics.Remove(id);
+        var changes = journal.Record(now, elapsed, adapters, gap);
         bool error = configError;
         try
         {

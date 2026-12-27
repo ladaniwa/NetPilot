@@ -8,7 +8,7 @@ namespace NetPilot;
 internal interface INetwork
 {
     List<Link> Read();
-    Task<Probe[]> Measure(List<Link> links, bool enabled, CancellationToken token);
+    Task<Probe[]> Measure(List<Link> links, bool enabled, string target, CancellationToken token);
 }
 
 internal sealed class WindowsNetwork : INetwork
@@ -48,8 +48,9 @@ internal sealed class WindowsNetwork : INetwork
     static bool Strong(List<Link> links) => links.Where(l => l.Up && l.Index != 0)
         .All(l => Native.Strong(l.Index));
 
-    public async Task<Probe[]> Measure(List<Link> links, bool enabled, CancellationToken token)
+    public async Task<Probe[]> Measure(List<Link> links, bool enabled, string target, CancellationToken token)
     {
+        uint destination = BitConverter.ToUInt32(IPAddress.Parse(target).GetAddressBytes());
         bool safe = enabled && Strong(links);
         var results = new Probe[links.Count];
         var paths = new Native.Path?[links.Count];
@@ -57,7 +58,7 @@ internal sealed class WindowsNetwork : INetwork
             new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = token }, (i, _) =>
         {
             var link = links[i];
-            var path = paths[i] = Native.Select(link, links, out var failure);
+            var path = paths[i] = Native.Select(link, links, destination, out var failure);
             results[i] = !link.Up ? new(Reach.Down) :
                 !enabled ? new(Reach.Disabled, Route: path?.ToString() ?? "") :
                 !safe || link.Index == 0 ? new(Reach.Unverified) :
@@ -73,7 +74,7 @@ internal sealed class WindowsNetwork : INetwork
                 if (results[i].Status is not (Reach.Online or Reach.Timeout)) continue;
                 var current = after.Find(l => l.Id == links[i].Id);
                 if (!stillSafe || current == null || current.Index != links[i].Index ||
-                    Native.Select(current, after, out _) != paths[i]) results[i] = new(Reach.Unverified);
+                    Native.Select(current, after, destination, out _) != paths[i]) results[i] = new(Reach.Unverified);
             }
         }
         return results;
@@ -84,7 +85,6 @@ internal sealed class WindowsNetwork : INetwork
 // Reserve extra trailing space for output-only rows.
 internal static class Native
 {
-    const uint Target = 0x01010101;
     [StructLayout(LayoutKind.Explicit, Size = 28)]
     struct Address
     {
@@ -119,10 +119,10 @@ internal static class Native
     static extern uint IcmpSendEcho2Ex(nint handle, nint evt, nint apc, nint context, uint source,
         uint destination, byte[] request, ushort length, nint options, [Out] byte[] reply, uint size, uint timeout);
 
-    internal record Path(ulong Luid, uint Source, uint Next)
+    internal record Path(ulong Luid, uint Source, uint Next, uint Target)
     {
         public override string ToString() => $"{new IPAddress(Source)} → " +
-            (Next == 0 ? "" : $"{new IPAddress(Next)} → ") + "1.1.1.1";
+            (Next == 0 ? "" : $"{new IPAddress(Next)} → ") + new IPAddress(Target);
     }
 
     internal static bool Strong(int index)
@@ -131,15 +131,16 @@ internal static class Native
         return GetIpInterfaceEntry(ref row) == 0 && row.WeakHostSend == 0;
     }
 
-    internal static Path? Select(Link link, List<Link> links, out Reach failure)
+    internal static Path? Select(Link link, List<Link> links, uint destination, out Reach failure)
     {
         failure = Reach.Unverified;
         if (!link.Up || link.Index == 0) return null;
-        var dest = new Address { Family = 2, Ip = Target };
+        if (links.Any(l => l.Sources.Contains(destination))) return null;
+        var dest = new Address { Family = 2, Ip = destination };
         int result = GetBestRoute2(0, link.Index, 0, in dest, 0, out var row, out var best);
         if (result is 1168 or 1231) failure = Reach.NoRoute;
         if (result != 0 || best.Family != 2 || !OwnsSource(link, links, row.Index, best.Ip)) return null;
-        return new(row.Luid, best.Ip, row.Next.Ip);
+        return new(row.Luid, best.Ip, row.Next.Ip, destination);
     }
 
     internal static bool OwnsSource(Link link, List<Link> links, int routeIndex, uint ip) =>
@@ -153,11 +154,11 @@ internal static class Native
         try
         {
             var reply = new byte[512];
-            var count = IcmpSendEcho2Ex(handle, 0, 0, 0, path.Source, Target, new byte[16], 16,
+            var count = IcmpSendEcho2Ex(handle, 0, 0, 0, path.Source, path.Target, new byte[16], 16,
                 0, reply, (uint)reply.Length, 800);
             int status = count == 0 ? Marshal.GetLastWin32Error() : BitConverter.ToInt32(reply, 4);
             if (status == 11010) return new(Reach.Timeout, Route: path.ToString());
-            if (count > 0 && status == 0 && BitConverter.ToUInt32(reply) == Target)
+            if (count > 0 && status == 0 && BitConverter.ToUInt32(reply) == path.Target)
                 return new(Reach.Online, BitConverter.ToUInt32(reply, 8), path.ToString());
             return new(Reach.Unverified, Route: path.ToString());
         }
