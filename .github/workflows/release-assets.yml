@@ -1,0 +1,44 @@
+name: Attach verified Windows build to draft
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows workflow run on main
+        required: true
+      release_id:
+        description: Draft release ID targeting the exact build commit
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify build, checksum and attach ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          draft=$(gh api "$repo/releases/$RELEASE_ID")
+          tag=$(jq -er 'select(.draft) | .tag_name' <<<"$draft")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(jq -r .target_commitish <<<"$draft")
+          build=$(gh api "$repo/actions/runs/$RUN_ID")
+          jq -e --arg sha "$sha" '.head_sha == $sha and .event == "push" and .head_branch == "main" and
+            .path == ".github/workflows/windows.yml" and .conclusion == "success"' <<<"$build"
+          artifact=$(gh api "$repo/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "NetPilot-win-x64" and .expired == false)')
+          id=$(jq -er .id <<<"$artifact")
+          digest=$(jq -er .digest <<<"$artifact")
+          zip="NetPilot-${tag#v}-win-x64.zip"
+          gh api "$repo/actions/artifacts/$id/zip" > "$zip"
+          echo "${digest#sha256:}  $zip" | sha256sum --check
+          unzip -tq "$zip"
+          unzip -Z1 "$zip" | grep -Fx 'NetPilot.exe'
+          sha256sum "$zip" > "$zip.sha256"
+          gh release upload "$tag" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"
