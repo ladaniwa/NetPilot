@@ -1,6 +1,6 @@
 # <img src="App/Mark.png" width="48" height="48" align="center" alt=""> NetPilot
 
-[![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) · [MIT](LICENSE)
+[![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.2.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.2.0) · [MIT](LICENSE)
 
 [Русский](README.ru.md) · [User guide](docs/USER.md) · [Build guide](docs/BUILD.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
@@ -10,7 +10,7 @@ NetPilot is an open-source network monitor for Windows 10 and 11 (x64). It measu
 
 *Overview from `main` with demonstration data. The blue and orange traces in the icon match the download and upload lines on the chart.*
 
-## Try 0.2.0 on `main`
+## Compare connections
 
 Open **Compare**, select a connection in the sidebar and click **Pin selected**. Repeat for the second connection. The shared scale makes it easier to see which link carried a download and how its latency changed.
 
@@ -18,22 +18,20 @@ Open **Compare**, select a connection in the sidebar and click **Pin selected**.
 
 An optional second IPv4 target helps check whether another host replies when the first times out. Targets alternate, so a two-second interval checks each about every four seconds. Gaming, streaming and download estimates use the primary target.
 
-To try 0.2.0, [build from source](docs/BUILD.md) or download **NetPilot-win-x64** from a successful [main workflow run](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml?query=branch%3Amain). GitHub requires sign-in for artifact downloads.
-
-## Stable release 0.1.0
+## Stable release 0.2.0
 
 The portable release includes the .NET runtime and runs from an ordinary Windows account without administrator privileges.
 
-1. Download [NetPilot 0.1.0 for Windows x64](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip).
-2. Optionally verify the archive in PowerShell. Compare the output with the [published SHA-256 checksum](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip.sha256).
+1. Download [NetPilot 0.2.0 for Windows x64](https://github.com/ladaniwa/NetPilot/releases/download/v0.2.0/NetPilot-0.2.0-win-x64.zip).
+2. Optionally verify the archive in PowerShell. Compare the output with the [published SHA-256 checksum](https://github.com/ladaniwa/NetPilot/releases/download/v0.2.0/NetPilot-0.2.0-win-x64.zip.sha256).
 
    ```powershell
-   Get-FileHash .\NetPilot-0.1.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\NetPilot-0.2.0-win-x64.zip -Algorithm SHA256
    ```
 
 3. Extract the entire archive and run **NetPilot.exe** from the extracted folder.
 
-See the [v0.1.0 release](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) for release notes and all assets.
+See the [v0.2.0 release](https://github.com/ladaniwa/NetPilot/releases/tag/v0.2.0) for release notes and all assets.
 
 ## Monitor a connection
 

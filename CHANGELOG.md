@@ -2,7 +2,7 @@
 
 [Русский](CHANGELOG.ru.md)
 
-## 0.2.0 · Unreleased
+## 0.2.0
 
 - Pin two connections on a shared 60-second traffic scale.
 - Optionally alternate probes between two IPv4 destinations with separate statistics and the same probe budget.

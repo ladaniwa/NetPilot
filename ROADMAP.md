@@ -2,11 +2,16 @@
 
 [Русский](ROADMAP.ru.md)
 
-## 0.2.0 · Comparison and diagnostics
+## 0.3.0 · Interface and usability
 
-Comparison, secondary probes, history filters, export and tray mode are implemented on `main`. See the [changelog](CHANGELOG.md).
+**Before testing, connect 4G to the PC and keep ADSL active.**
 
-Before shipping, run the [physical dual-uplink scenario](docs/USER.md) on Windows 10 and 11. Check resume from sleep, DPI scaling and long-running resource use. Verify egress for each adapter, no spikes after reconnection and accurate CSV records.
+1. **CSV export.** Fix the grey button that looks disabled. Check label contrast, hover, keyboard focus, pressed and disabled states across light, dark and system themes. Verify file saving from Overview and Link events.
+2. **Screen layout.** Review navigation, metric hierarchy and action placement. Remove redundant labels and explanations that do not help users make decisions. Preserve units, reasons for missing data and accessible control names.
+3. **Visual polish.** Align spacing, typography, contrast and control states with familiar Windows applications. Test both languages, narrow windows and scaling from 100% to 200%.
+4. **Motion.** Add brief transitions when selecting a connection or switching views. Respect the Windows animation setting, avoid continuous effects and suspend rendering in the tray. Compare CPU and GPU use before and after changes at idle and during navigation.
+
+Run the [ADSL + 4G scenario](docs/USER.md) on Windows 10 and 11. Check egress, reconnection, resume from sleep, sustained resource use and CSV export.
 
 ## Later
 

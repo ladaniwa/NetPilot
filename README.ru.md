@@ -1,6 +1,6 @@
 # <img src="App/Mark.png" width="48" height="48" align="center" alt=""> NetPilot
 
-[![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0) · [MIT](LICENSE)
+[![Windows CI](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml/badge.svg)](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml) · [Windows x64 · v0.2.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.2.0) · [MIT](LICENSE)
 
 [English](README.md) · [Руководство](docs/USER.ru.md) · [Сборка](docs/BUILD.ru.md) · [История изменений](CHANGELOG.ru.md) · [Планы](ROADMAP.ru.md)
 
@@ -10,7 +10,7 @@ NetPilot — монитор сети с открытым исходным код
 
 *Обзор из ветки `main` с демонстрационными данными. Голубая и оранжевая линии на значке повторяют цвета приёма и передачи на графике.*
 
-## Версия 0.2.0 в ветке `main`
+## Сравнение подключений
 
 Чтобы сравнить ADSL и 4G, откройте **Сравнение**, выберите подключение слева и нажмите **Закрепить выбранное**. Повторите для второго подключения. Общая шкала помогает увидеть, на каком канале вырос трафик и как изменилась задержка.
 
@@ -18,22 +18,20 @@ NetPilot — монитор сети с открытым исходным код
 
 Дополнительная IPv4-цель помогает проверить, отвечает ли другой узел при тайм-ауте первого. Цели чередуются, поэтому при интервале в две секунды каждая проверяется примерно раз в четыре секунды. Оценки для игр, стриминга и загрузок используют основную цель.
 
-Для проверки 0.2.0 [соберите приложение](docs/BUILD.ru.md) или скачайте артефакт **NetPilot-win-x64** из успешной [сборки main](https://github.com/ladaniwa/NetPilot/actions/workflows/windows.yml?query=branch%3Amain). Для загрузки артефакта нужен вход в GitHub.
-
-## Стабильная версия 0.1.0
+## Стабильная версия 0.2.0
 
 Портативная сборка включает среду .NET и запускается из обычной учётной записи Windows без прав администратора.
 
-1. Скачайте [NetPilot 0.1.0 для Windows x64](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip).
-2. При желании проверьте архив в PowerShell. Сверьте результат с [опубликованной контрольной суммой SHA-256](https://github.com/ladaniwa/NetPilot/releases/download/v0.1.0/NetPilot-0.1.0-win-x64.zip.sha256).
+1. Скачайте [NetPilot 0.2.0 для Windows x64](https://github.com/ladaniwa/NetPilot/releases/download/v0.2.0/NetPilot-0.2.0-win-x64.zip).
+2. При желании проверьте архив в PowerShell. Сверьте результат с [опубликованной контрольной суммой SHA-256](https://github.com/ladaniwa/NetPilot/releases/download/v0.2.0/NetPilot-0.2.0-win-x64.zip.sha256).
 
    ```powershell
-   Get-FileHash .\NetPilot-0.1.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\NetPilot-0.2.0-win-x64.zip -Algorithm SHA256
    ```
 
 3. Распакуйте весь архив и запустите **NetPilot.exe** из распакованной папки.
 
-Описание версии и все файлы доступны на странице [релиза v0.1.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.1.0).
+Описание версии и все файлы доступны на странице [релиза v0.2.0](https://github.com/ladaniwa/NetPilot/releases/tag/v0.2.0).
 
 ## Наблюдение за подключением
 
